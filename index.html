@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Minik Astronot">
+  <meta name="theme-color" content="#0f1733">
+  <title>Minik Astronot — Uzay ve Roket Oyunu</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="starfield" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="btn-home" class="toy-btn round-btn home-btn hidden" type="button" aria-label="Ana Menü">
+          <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+            <path d="M10 30 L32 10 L54 30 V54 H38 V39 H26 V54 H10 Z" fill="currentColor" stroke="#10183a" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="btn-speak" class="toy-btn round-btn speak-btn" type="button" aria-label="Sesi Tekrarla">
+          <svg viewBox="0 0 64 64" width="50" height="50" aria-hidden="true">
+            <path d="M12 24 H24 L38 12 V52 L24 40 H12 Z" fill="currentColor"/>
+            <path d="M44 22 C49 27 49 37 44 42" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <path d="M51 15 C59 24 59 40 51 49" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="star-pill" aria-label="Kazanılan Yıldızlar">
+        <span class="star-icon" aria-hidden="true">⭐</span>
+        <span id="star-count">0</span>
+      </div>
+
+      <!-- Parent Corner: hold 3 seconds -->
+      <div class="top-right">
+        <button id="btn-parent-hold" class="parent-hold-btn" type="button" aria-label="Ebeveyn Köşesi (3 saniye basılı tutun)">
+          <svg class="hold-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="hold-ring-bg" cx="50" cy="50" r="44"/>
+            <circle id="hold-ring-progress" class="hold-ring-progress" cx="50" cy="50" r="44"/>
+          </svg>
+          <span class="lock-icon" aria-hidden="true">🔒</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Screen Container -->
+    <main id="screen-root" class="screen-root"></main>
+  </div>
+
+  <!-- Confetti / Celebration Layer -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- Parent Corner Modal -->
+  <div id="parent-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="parent-modal-title">👨‍👩‍👧 Ebeveyn Köşesi</h2>
+        <button id="btn-close-parent" class="close-modal-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Ses ve Seslendirme</strong>
+          <small>Türkçe yönlendirme ve yumuşak efektler</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-sound" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Ses Seviyesi</strong>
+          <small id="vol-label">%85</small>
+        </div>
+        <input type="range" id="opt-volume" min="0" max="100" value="85" class="range-input">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Zorluk Seviyesi</strong>
+          <small>Kolay: 1–5 yakıt · Normal: 1–10 yakıt</small>
+        </div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn" data-difficulty="easy">Kolay</button>
+          <button type="button" class="seg-btn" data-difficulty="normal">Normal</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>15 Dakikalık Mola Hatırlatıcısı</strong>
+          <small id="timer-remaining">Kalan süre: 15:00</small>
+        </div>
+        <div class="timer-controls">
+          <label class="switch">
+            <input type="checkbox" id="opt-break-timer" checked>
+            <span class="slider"></span>
+          </label>
+          <button id="btn-reset-timer" class="small-action-btn" type="button">Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="parent-footer">
+        <p class="parent-tip">iPad'de tam ekran için: Safari → Paylaş → <strong>Ana Ekrana Ekle</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15-Min Break Reminder Overlay -->
+  <div id="break-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Mola Zamanı">
+    <div class="break-card">
+      <div class="sleepy-rocket" aria-hidden="true">🌙🚀💤</div>
+      <h2>Roket Dinleniyor!</h2>
+      <p>15 dakikalık oyun süresi doldu. Gözlerimizi dinlendirip biraz su içelim.</p>
+      <button id="btn-break-continue" class="parent-continue-btn" type="button">Ebeveyn: 15 Dakika Daha Aç</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

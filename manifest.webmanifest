@@ -1,0 +1,20 @@
+{
+  "name": "Minik Astronot - Uzay ve Roket Oyunu",
+  "short_name": "Minik Astronot",
+  "description": "4 yaş çocuklar için reklamsız, Türkçe sesli uzay ve roket PWA oyunu.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0f1733",
+  "theme_color": "#0f1733",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
